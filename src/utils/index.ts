@@ -82,7 +82,8 @@ export function getFilenameFromUrl(url: string): string {
     const pathname = new URL(url).pathname
     return pathname.split('/').pop() || 'image'
   } catch {
-    return 'image'
+    // 如果不是有效的URL，直接返回原字符串
+    return url.split('/').pop() || 'image'
   }
 }
 
@@ -151,12 +152,15 @@ export function isMobile(): boolean {
 }
 
 /**
- * 获取触摸事件的坐标
+ * 获取触摸坐标
  * @param event 触摸事件
  * @returns 坐标对象
  */
 export function getTouchCoordinates(event: TouchEvent) {
   const touch = event.touches[0] || event.changedTouches[0]
+  if (!touch) {
+    return { x: 0, y: 0 }
+  }
   return {
     x: touch.clientX,
     y: touch.clientY
@@ -191,5 +195,5 @@ export function clamp(value: number, min: number, max: number): number {
  * @returns 唯一ID字符串
  */
 export function generateId(): string {
-  return Math.random().toString(36).substr(2, 9)
+  return `pic-preview-${Date.now()}-${Math.random().toString(36).substr(2, 9)}`
 }

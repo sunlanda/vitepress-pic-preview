@@ -14,9 +14,11 @@ describe('PicPreviewImage Component', () => {
     image: mockImage,
     loading: false,
     showZoomControls: true,
-    minZoom: 0.1,
-    maxZoom: 5,
-    zoomStep: 0.2
+    zoomOptions: {
+      min: 0.1,
+      max: 5,
+      step: 0.2
+    }
   }
 
   beforeEach(() => {
@@ -129,8 +131,11 @@ describe('PicPreviewImage Component', () => {
       const wrapper = mount(PicPreviewImage, {
         props: {
           ...defaultProps,
-          minZoom: 0.5,
-          maxZoom: 2
+          zoomOptions: {
+            min: 0.5,
+            max: 2,
+            step: 0.2
+          }
         }
       })
 
@@ -407,8 +412,11 @@ describe('PicPreviewImage Component', () => {
       const wrapper = mount(PicPreviewImage, {
         props: {
           ...defaultProps,
-          minZoom: 0.01,
-          maxZoom: 100
+          zoomOptions: {
+            min: 0.01,
+            max: 100,
+            step: 0.2
+          }
         }
       })
 

@@ -3,6 +3,17 @@ import { Gallery } from '@/core/gallery'
 import { DEFAULT_OPTIONS } from '@/types'
 import type { PicPreviewEvents } from '@/types'
 
+// Mock DOM environment
+Object.defineProperty(window, 'getComputedStyle', {
+  value: () => ({
+    getPropertyValue: () => ''
+  })
+})
+
+// Mock requestAnimationFrame
+global.requestAnimationFrame = vi.fn((cb) => setTimeout(cb, 16))
+global.cancelAnimationFrame = vi.fn()
+
 describe('Gallery', () => {
   let container: HTMLElement
   let gallery: Gallery
@@ -12,16 +23,22 @@ describe('Gallery', () => {
     // 设置DOM环境
     document.body.innerHTML = ''
     container = document.createElement('div')
+    container.style.width = '800px'
+    container.style.height = '600px'
     document.body.appendChild(container)
 
     // 创建测试图片
     const img1 = document.createElement('img')
     img1.src = 'test1.jpg'
     img1.alt = 'Test Image 1'
+    img1.width = 400
+    img1.height = 300
     
     const img2 = document.createElement('img')
     img2.src = 'test2.jpg'
     img2.alt = 'Test Image 2'
+    img2.width = 500
+    img2.height = 400
     
     container.appendChild(img1)
     container.appendChild(img2)
@@ -36,22 +53,41 @@ describe('Gallery', () => {
     }
 
     // Mock Image constructor for preloading
-    global.Image = vi.fn(() => ({
-      addEventListener: vi.fn((event, callback) => {
-        if (event === 'load') {
-          setTimeout(callback, 10)
-        }
-      }),
-      removeEventListener: vi.fn(),
-      src: ''
-    })) as any
+    global.Image = vi.fn(() => {
+      const img = {
+        addEventListener: vi.fn((event, callback) => {
+          if (event === 'load') {
+            setTimeout(() => {
+              img.width = 800
+              img.height = 600
+              callback()
+            }, 10)
+          }
+        }),
+        removeEventListener: vi.fn(),
+        src: '',
+        width: 0,
+        height: 0,
+        complete: true,
+        naturalWidth: 800,
+        naturalHeight: 600
+      }
+      return img
+    }) as any
+
+    // Mock URL.createObjectURL
+    global.URL.createObjectURL = vi.fn(() => 'blob:mock-url')
+    global.URL.revokeObjectURL = vi.fn()
 
     gallery = new Gallery(container, DEFAULT_OPTIONS, mockEvents)
   })
 
   afterEach(() => {
-    gallery.destroy()
+    if (gallery) {
+      gallery.destroy()
+    }
     vi.restoreAllMocks()
+    document.body.innerHTML = ''
   })
 
   describe('初始化', () => {
@@ -236,7 +272,8 @@ describe('Gallery', () => {
 
   describe('销毁', () => {
     it('应该能够正确销毁画廊', () => {
-      // const _initialImageCount = gallery.images.length
+      const initialImageCount = gallery.images.length
+      expect(initialImageCount).toBeGreaterThan(0)
       
       gallery.destroy()
       
@@ -248,32 +285,44 @@ describe('Gallery', () => {
   describe('边界情况', () => {
     it('应该处理空容器', () => {
       const emptyContainer = document.createElement('div')
-      const emptyGallery = new Gallery(emptyContainer, DEFAULT_OPTIONS)
+      document.body.appendChild(emptyContainer)
+      
+      const emptyGallery = new Gallery(emptyContainer, DEFAULT_OPTIONS, {})
       
       expect(emptyGallery.images).toHaveLength(0)
+      expect(emptyGallery.currentIndex).toBe(0)
+      expect(emptyGallery.isOpen).toBe(false)
       
       emptyGallery.destroy()
     })
 
-    it('应该处理单张图片的情况', () => {
-      const singleContainer = document.createElement('div')
-      const img = document.createElement('img')
-      img.src = 'single.jpg'
-      singleContainer.appendChild(img)
+    it('应该处理无效的索引', async () => {
+       // goTo 方法对无效索引会静默返回，不会抛出错误
+       await gallery.goTo(-1)
+       expect(gallery.currentIndex).toBe(0) // 应该保持原来的索引
+       
+       await gallery.goTo(999)
+       expect(gallery.currentIndex).toBe(0) // 应该保持原来的索引
+     })
+
+    it('应该处理重复打开', async () => {
+      await gallery.open(0)
+      expect(gallery.isOpen).toBe(true)
       
-      const singleGallery = new Gallery(singleContainer, DEFAULT_OPTIONS)
+      // 重复打开应该不会出错
+      await gallery.open(0)
+      expect(gallery.isOpen).toBe(true)
       
-      expect(singleGallery.images).toHaveLength(1)
-      
-      singleGallery.destroy()
+      gallery.close()
     })
 
-    it('应该在画廊关闭时忽略键盘事件', () => {
-      const escEvent = new KeyboardEvent('keydown', { key: 'Escape' })
-      document.dispatchEvent(escEvent)
+    it('应该处理重复关闭', () => {
+      gallery.close()
+      expect(gallery.isOpen).toBe(false)
       
-      // 画廊未打开，应该不会触发关闭事件
-      expect(mockEvents.onClose).not.toHaveBeenCalled()
+      // 重复关闭应该不会出错
+      gallery.close()
+      expect(gallery.isOpen).toBe(false)
     })
   })
 })

@@ -651,11 +651,11 @@ export class Gallery implements GalleryInstance {
    */
   private removeOverlay(): void {
     if (!this.overlayElement) return
-
+    
     this.overlayElement.style.opacity = '0'
     
     setTimeout(() => {
-      if (this.overlayElement) {
+      if (this.overlayElement && this.overlayElement.remove) {
         this.overlayElement.remove()
         this.overlayElement = null
         this.imageElement = null

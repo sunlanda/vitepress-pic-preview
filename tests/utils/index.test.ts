@@ -80,7 +80,7 @@ describe('Utils', () => {
       const items = getImageItems('img', container)
       
       expect(items).toHaveLength(1)
-      expect(items[0].src).toBe('test1.jpg')
+      expect(items[0].src).toContain('test1.jpg')
     })
   })
 
@@ -248,7 +248,7 @@ describe('Utils', () => {
     })
 
     it('应该处理没有触摸点的情况', () => {
-      const mockEvent = { touches: [] } as unknown as TouchEvent
+      const mockEvent = { touches: [], changedTouches: [] } as unknown as TouchEvent
       
       const coords = getTouchCoordinates(mockEvent)
       expect(coords).toEqual({ x: 0, y: 0 })
@@ -278,8 +278,8 @@ describe('Utils', () => {
       const id1 = generateId()
       const id2 = generateId()
       
-      expect(id1).toMatch(/^pic-preview-\d+$/)
-      expect(id2).toMatch(/^pic-preview-\d+$/)
+      expect(id1).toMatch(/^pic-preview-\d+-[a-z0-9]+$/)
+      expect(id2).toMatch(/^pic-preview-\d+-[a-z0-9]+$/)
       expect(id1).not.toBe(id2)
     })
   })

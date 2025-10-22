@@ -12,15 +12,15 @@
     "vue3",
     "typescript"
   ],
-  "author": "chengfubei",
+  "author": "sunlanda",
   "license": "MIT",
-  "homepage": "https://github.com/chengfubei/vitepress-pic-preview#readme",
+  "homepage": "https://github.com/sunlanda/vitepress-pic-preview#readme",
   "repository": {
     "type": "git",
-    "url": "git+https://github.com/chengfubei/vitepress-pic-preview.git"
+    "url": "git+https://github.com/sunlanda/vitepress-pic-preview.git"
   },
   "bugs": {
-    "url": "https://github.com/chengfubei/vitepress-pic-preview/issues"
+    "url": "https://github.com/sunlanda/vitepress-pic-preview/issues"
   },
   "main": "dist/index.cjs",
   "module": "dist/index.mjs",
