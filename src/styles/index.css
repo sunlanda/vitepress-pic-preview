@@ -1,0 +1,486 @@
+/**
+ * VitePress 图片预览插件样式
+ * 提供完整的样式定义和响应式设计
+ */
+
+/* 全局样式重置 */
+.pic-preview-overlay *,
+.pic-preview-overlay *::before,
+.pic-preview-overlay *::after {
+  box-sizing: border-box;
+}
+
+/* 遮罩层基础样式 */
+.pic-preview-overlay {
+  position: fixed;
+  top: 0;
+  left: 0;
+  width: 100%;
+  height: 100%;
+  background: rgba(0, 0, 0, 0.9);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  z-index: 9999;
+  user-select: none;
+  -webkit-user-select: none;
+  -moz-user-select: none;
+  -ms-user-select: none;
+}
+
+/* 图片容器 */
+.pic-preview-container {
+  position: relative;
+  max-width: 90%;
+  max-height: 90%;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+/* 图片样式 */
+.pic-preview-image {
+  max-width: 100%;
+  max-height: 100%;
+  object-fit: contain;
+  user-select: none;
+  -webkit-user-drag: none;
+  -khtml-user-drag: none;
+  -moz-user-drag: none;
+  -o-user-drag: none;
+  user-drag: none;
+  transition: transform 0.3s ease;
+}
+
+/* 工具栏样式 */
+.pic-preview-toolbar {
+  position: absolute;
+  top: 20px;
+  right: 20px;
+  display: flex;
+  gap: 10px;
+  z-index: 10001;
+}
+
+.pic-preview-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 44px;
+  height: 44px;
+  background: rgba(0, 0, 0, 0.5);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.pic-preview-btn:hover {
+  background: rgba(0, 0, 0, 0.7);
+  transform: scale(1.1);
+}
+
+.pic-preview-btn:active {
+  transform: scale(0.95);
+}
+
+.pic-preview-btn svg {
+  width: 20px;
+  height: 20px;
+}
+
+/* 导航按钮样式 */
+.pic-preview-nav {
+  position: absolute;
+  top: 50%;
+  transform: translateY(-50%);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 60px;
+  height: 60px;
+  background: rgba(0, 0, 0, 0.3);
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.3s ease;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  opacity: 0.7;
+}
+
+.pic-preview-nav:hover {
+  background: rgba(0, 0, 0, 0.6);
+  opacity: 1;
+  transform: translateY(-50%) scale(1.1);
+}
+
+.pic-preview-nav:active {
+  transform: translateY(-50%) scale(0.95);
+}
+
+.pic-preview-nav-prev {
+  left: 20px;
+}
+
+.pic-preview-nav-next {
+  right: 20px;
+}
+
+.pic-preview-nav svg {
+  width: 24px;
+  height: 24px;
+}
+
+/* 加载状态样式 */
+.pic-preview-loading {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  justify-content: center;
+  color: white;
+  gap: 16px;
+}
+
+.loading-spinner {
+  width: 40px;
+  height: 40px;
+  border: 3px solid rgba(255, 255, 255, 0.3);
+  border-top: 3px solid white;
+  border-radius: 50%;
+  animation: pic-preview-spin 1s linear infinite;
+}
+
+.loading-text {
+  font-size: 16px;
+  opacity: 0.8;
+}
+
+/* 缩放控制样式 */
+.pic-preview-zoom-controls {
+  position: absolute;
+  bottom: 20px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 24px;
+  padding: 8px 16px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+}
+
+.zoom-btn {
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  width: 32px;
+  height: 32px;
+  background: transparent;
+  border: none;
+  border-radius: 50%;
+  color: white;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+.zoom-btn:hover:not(:disabled) {
+  background: rgba(255, 255, 255, 0.2);
+}
+
+.zoom-btn:disabled {
+  opacity: 0.5;
+  cursor: not-allowed;
+}
+
+.zoom-level {
+  color: white;
+  font-size: 14px;
+  font-weight: 500;
+  min-width: 50px;
+  text-align: center;
+}
+
+/* 信息显示样式 */
+.pic-preview-info {
+  position: absolute;
+  bottom: 20px;
+  left: 20px;
+  right: 20px;
+  display: flex;
+  justify-content: center;
+  z-index: 10001;
+}
+
+.info-content {
+  background: rgba(0, 0, 0, 0.5);
+  border-radius: 8px;
+  padding: 12px 20px;
+  backdrop-filter: blur(10px);
+  -webkit-backdrop-filter: blur(10px);
+  text-align: center;
+  max-width: 80%;
+}
+
+.info-title {
+  color: white;
+  font-size: 16px;
+  font-weight: 500;
+  margin-bottom: 4px;
+  word-break: break-word;
+  line-height: 1.4;
+}
+
+.info-counter {
+  color: rgba(255, 255, 255, 0.8);
+  font-size: 14px;
+  font-weight: 400;
+}
+
+/* 动画定义 */
+@keyframes pic-preview-spin {
+  0% { transform: rotate(0deg); }
+  100% { transform: rotate(360deg); }
+}
+
+/* 过渡动画 */
+.pic-preview-fade-enter-active,
+.pic-preview-fade-leave-active {
+  transition: opacity 0.3s ease;
+}
+
+.pic-preview-fade-enter-from,
+.pic-preview-fade-leave-to {
+  opacity: 0;
+}
+
+/* 响应式设计 - 平板设备 */
+@media (max-width: 1024px) {
+  .pic-preview-container {
+    max-width: 95%;
+    max-height: 95%;
+  }
+
+  .pic-preview-toolbar {
+    top: 15px;
+    right: 15px;
+    gap: 8px;
+  }
+
+  .pic-preview-nav {
+    width: 55px;
+    height: 55px;
+  }
+
+  .pic-preview-nav-prev {
+    left: 15px;
+  }
+
+  .pic-preview-nav-next {
+    right: 15px;
+  }
+}
+
+/* 响应式设计 - 移动设备 */
+@media (max-width: 768px) {
+  .pic-preview-container {
+    max-width: 98%;
+    max-height: 98%;
+  }
+
+  .pic-preview-toolbar {
+    top: 10px;
+    right: 10px;
+    gap: 6px;
+  }
+
+  .pic-preview-btn {
+    width: 40px;
+    height: 40px;
+  }
+
+  .pic-preview-btn svg {
+    width: 18px;
+    height: 18px;
+  }
+
+  .pic-preview-nav {
+    width: 50px;
+    height: 50px;
+    opacity: 0.8;
+  }
+
+  .pic-preview-nav-prev {
+    left: 10px;
+  }
+
+  .pic-preview-nav-next {
+    right: 10px;
+  }
+
+  .pic-preview-nav svg {
+    width: 20px;
+    height: 20px;
+  }
+
+  .pic-preview-zoom-controls {
+    bottom: 10px;
+    padding: 6px 12px;
+  }
+
+  .zoom-btn {
+    width: 28px;
+    height: 28px;
+  }
+
+  .zoom-level {
+    font-size: 12px;
+    min-width: 40px;
+  }
+
+  .pic-preview-info {
+    bottom: 10px;
+    left: 10px;
+    right: 10px;
+  }
+
+  .info-content {
+    padding: 8px 16px;
+    max-width: 90%;
+  }
+
+  .info-title {
+    font-size: 14px;
+  }
+
+  .info-counter {
+    font-size: 12px;
+  }
+}
+
+/* 小屏幕设备优化 */
+@media (max-width: 480px) {
+  .pic-preview-toolbar {
+    top: 5px;
+    right: 5px;
+  }
+
+  .pic-preview-btn {
+    width: 36px;
+    height: 36px;
+  }
+
+  .pic-preview-nav {
+    width: 44px;
+    height: 44px;
+  }
+
+  .pic-preview-nav-prev {
+    left: 5px;
+  }
+
+  .pic-preview-nav-next {
+    right: 5px;
+  }
+
+  .pic-preview-zoom-controls {
+    bottom: 5px;
+    padding: 4px 8px;
+    gap: 6px;
+  }
+
+  .zoom-btn {
+    width: 24px;
+    height: 24px;
+  }
+
+  .zoom-level {
+    font-size: 11px;
+    min-width: 35px;
+  }
+}
+
+/* 触摸设备优化 */
+@media (hover: none) and (pointer: coarse) {
+  .pic-preview-nav {
+    opacity: 0.5;
+  }
+
+  .pic-preview-nav:hover {
+    opacity: 0.8;
+  }
+
+  /* 增大触摸目标 */
+  .pic-preview-btn,
+  .pic-preview-nav,
+  .zoom-btn {
+    min-width: 44px;
+    min-height: 44px;
+  }
+}
+
+/* 高对比度模式支持 */
+@media (prefers-contrast: high) {
+  .pic-preview-overlay {
+    background: rgba(0, 0, 0, 0.95);
+  }
+
+  .pic-preview-btn,
+  .pic-preview-nav {
+    background: rgba(0, 0, 0, 0.8);
+    border: 1px solid rgba(255, 255, 255, 0.3);
+  }
+
+  .pic-preview-btn:hover,
+  .pic-preview-nav:hover {
+    background: rgba(0, 0, 0, 0.9);
+    border-color: rgba(255, 255, 255, 0.5);
+  }
+}
+
+/* 减少动画偏好支持 */
+@media (prefers-reduced-motion: reduce) {
+  .pic-preview-overlay,
+  .pic-preview-btn,
+  .pic-preview-nav,
+  .pic-preview-image,
+  .zoom-btn {
+    transition: none;
+  }
+
+  .loading-spinner {
+    animation: none;
+  }
+
+  .pic-preview-fade-enter-active,
+  .pic-preview-fade-leave-active {
+    transition: none;
+  }
+}
+
+/* 深色模式优化 */
+@media (prefers-color-scheme: dark) {
+  .pic-preview-overlay {
+    background: rgba(0, 0, 0, 0.92);
+  }
+}
+
+/* 浅色模式优化 */
+@media (prefers-color-scheme: light) {
+  .pic-preview-overlay {
+    background: rgba(0, 0, 0, 0.88);
+  }
+}
+
+/* 打印样式 */
+@media print {
+  .pic-preview-overlay {
+    display: none !important;
+  }
+}
